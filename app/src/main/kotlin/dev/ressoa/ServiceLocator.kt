@@ -21,7 +21,7 @@ object ServiceLocator {
     val log: RingLog by lazy { Log() }
     val identity: TlsIdentity by lazy { TlsIdentity(File(context.filesDir, "identity.p12")).loadOrCreate() }
     val hub: ChannelHub by lazy { ChannelHub(prefs, identity, log) }
-    val pairing: PairingManager by lazy { PairingManager(prefs, identity, log) }
+    val pairing: PairingManager by lazy { PairingManager(context, prefs, identity, log) }
     val source: SourceController by lazy { SourceController(context, prefs, hub, log) }
     val target: TargetController by lazy { TargetController(context, prefs, hub, log) }
 

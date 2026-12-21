@@ -1,5 +1,6 @@
 package dev.ressoa.pair
 
+import android.content.Context
 import dev.ressoa.core.Connection
 import dev.ressoa.core.Crypto
 import dev.ressoa.core.Discovery
@@ -51,6 +52,7 @@ data class PairingState(
  * Pareamento com um codigo curto e um codigo de 6 digitos para comparar nas duas telas.
  */
 class PairingManager(
+    private val context: Context,
     private val prefs: Prefs,
     private val identity: TlsIdentity,
     private val log: RingLog,
@@ -77,7 +79,7 @@ class PairingManager(
             code = code,
             expiresAt = System.currentTimeMillis() + WINDOW_MS,
         )
-        responder = DiscoveryResponder({ prefs.deviceName }, prefs.deviceId, Prefs.PORT, { true }).also { it.start() }
+        responder = DiscoveryResponder({ prefs.deviceName }, prefs.deviceId, Prefs.PORT, { true }, context).also { it.start() }
         server = SourceServer(identity, null, true, log) { connection ->
             scope.launch { handleSourceConnection(connection) }
         }.also { it.start(Prefs.PORT) }
@@ -176,7 +178,7 @@ class PairingManager(
                 socket.startHandshake()
                 val connection = Connection(socket)
                 val peerHash = connection.peerKeyHash
-                val proof = Crypto.hmacHex(clean, "pair|${prefs.deviceId}|$peerHash")
+                val proof = Crypto.hmacHex(clean, "pair|${prefs.deviceId}|${identity.publicKeyHash}")
                 connection.send(
                     Frame(
                         type = Types.PAIR_REQUEST,

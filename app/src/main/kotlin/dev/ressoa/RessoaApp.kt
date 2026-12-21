@@ -9,10 +9,10 @@ import java.security.Security
 class RessoaApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
-            Security.addProvider(BouncyCastleProvider())
-        }
+        Security.removeProvider(BouncyCastleProvider.PROVIDER_NAME)
+        Security.addProvider(BouncyCastleProvider())
         ServiceLocator.init(this)
+        dev.ressoa.core.Discovery.init(this)
         createChannels()
     }
 

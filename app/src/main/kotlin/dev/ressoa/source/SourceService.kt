@@ -51,6 +51,7 @@ class SourceService : Service() {
                 prefs.deviceId,
                 Prefs.PORT,
                 { false },
+                this,
             ).also { it.start() }
         }
         if (collector == null) {

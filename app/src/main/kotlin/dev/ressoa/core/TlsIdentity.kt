@@ -2,6 +2,7 @@ package dev.ressoa.core
 
 import org.bouncycastle.asn1.x500.X500Name
 import org.bouncycastle.asn1.x509.BasicConstraints
+import org.bouncycastle.jce.provider.BouncyCastleProvider
 import org.bouncycastle.asn1.x509.Extension
 import org.bouncycastle.asn1.x509.KeyUsage
 import org.bouncycastle.cert.jcajce.JcaX509CertificateConverter
@@ -54,7 +55,7 @@ class TlsIdentity(private val file: File) {
     }
 
     private fun generate() {
-        val generator = KeyPairGenerator.getInstance("EC")
+        val generator = KeyPairGenerator.getInstance("EC", BouncyCastleProvider())
         generator.initialize(ECGenParameterSpec("secp256r1"), SecureRandom())
         val keyPair: KeyPair = generator.generateKeyPair()
         certificate = selfSigned(keyPair)
@@ -78,8 +79,9 @@ class TlsIdentity(private val file: File) {
             true,
             KeyUsage(KeyUsage.digitalSignature or KeyUsage.keyEncipherment),
         )
-        val signer = JcaContentSignerBuilder("SHA256withECDSA").setProvider("BC").build(keyPair.private)
-        return JcaX509CertificateConverter().setProvider("BC").getCertificate(builder.build(signer))
+        val bc = BouncyCastleProvider()
+        val signer = JcaContentSignerBuilder("SHA256withECDSA").setProvider(bc).build(keyPair.private)
+        return JcaX509CertificateConverter().setProvider(bc).getCertificate(builder.build(signer))
     }
 
     private fun save() {

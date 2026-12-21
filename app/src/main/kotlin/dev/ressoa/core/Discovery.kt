@@ -1,5 +1,8 @@
 package dev.ressoa.core
 
+import android.content.Context
+import android.net.wifi.WifiManager
+import android.util.Log
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
@@ -29,12 +32,19 @@ class DiscoveryResponder(
     private val deviceId: String,
     private val port: Int,
     private val pairing: () -> Boolean,
+    private val context: Context? = null,
 ) {
     private var socket: DatagramSocket? = null
     private var worker: Thread? = null
+    private var lock: WifiManager.MulticastLock? = null
 
     fun start() {
         if (worker != null) return
+        val wifi = context?.applicationContext?.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        lock = wifi?.createMulticastLock("ressoa-discovery")?.apply {
+            setReferenceCounted(false)
+            acquire()
+        }
         worker = thread(name = "ressoa-discovery") {
             try {
                 val datagram = DatagramSocket(null)
@@ -68,6 +78,8 @@ class DiscoveryResponder(
         runCatching { socket?.close() }
         socket = null
         worker = null
+        runCatching { lock?.release() }
+        lock = null
     }
 
     private fun clean(value: String) = value.replace("\"", "")
@@ -78,19 +90,33 @@ class DiscoveryResponder(
 }
 
 object Discovery {
+    private var appContext: Context? = null
+
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
+
     fun find(timeoutMs: Long): Discovered? {
-        return runCatching {
+        val wifi = appContext?.getSystemService(Context.WIFI_SERVICE) as? WifiManager
+        val lock = wifi?.createMulticastLock("ressoa-find")?.apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+        var found: Discovered? = null
+        runCatching {
             DatagramSocket().use { socket ->
                 socket.broadcast = true
                 socket.soTimeout = 250
                 val query = DiscoveryResponder.QUERY.toByteArray(Charsets.UTF_8)
-                broadcastAddresses().forEach { address ->
+                val addresses = broadcastAddresses()
+                Log.d("Ressoa", "Discovery.find: ${addresses.size} enderecos")
+                addresses.forEach { address ->
                     runCatching {
                         socket.send(DatagramPacket(query, query.size, address, Prefs.DISCOVERY_PORT))
                     }
                 }
                 val deadline = System.currentTimeMillis() + timeoutMs
-                while (System.currentTimeMillis() < deadline) {
+                while (System.currentTimeMillis() < deadline && found == null) {
                     val buffer = ByteArray(1024)
                     val packet = DatagramPacket(buffer, buffer.size)
                     try {
@@ -103,16 +129,19 @@ object Discovery {
                     if (json["ressoa"]?.jsonPrimitive?.intOrNull == null) continue
                     val port = json["port"]?.jsonPrimitive?.intOrNull ?: Prefs.PORT
                     val ip = packet.address?.hostAddress ?: continue
-                    return Discovered(
+                    Log.d("Ressoa", "Discovery.find: achei $ip")
+                    found = Discovered(
                         ip = ip,
                         port = port,
                         name = json["name"]?.jsonPrimitive?.content.orEmpty(),
                         pairing = json["pairing"]?.jsonPrimitive?.booleanOrNull ?: false,
                     )
                 }
+                if (found == null) Log.d("Ressoa", "Discovery.find: nenhum")
             }
-            null
-        }.getOrNull()
+        }
+        runCatching { lock?.release() }
+        return found
     }
 
     private fun broadcastAddresses(): List<InetAddress> {
