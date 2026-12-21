@@ -1,0 +1,48 @@
+package dev.ressoa
+
+import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import org.bouncycastle.jce.provider.BouncyCastleProvider
+import java.security.Security
+
+class RessoaApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+            Security.addProvider(BouncyCastleProvider())
+        }
+        ServiceLocator.init(this)
+        createChannels()
+    }
+
+    private fun createChannels() {
+        val manager = getSystemService(NotificationManager::class.java)
+        val mirror = NotificationChannel(
+            Channels.MIRROR,
+            getString(R.string.channel_mirror),
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = getString(R.string.channel_mirror_desc)
+        }
+        val service = NotificationChannel(
+            Channels.SERVICE,
+            getString(R.string.channel_service),
+            NotificationManager.IMPORTANCE_LOW,
+        ).apply {
+            description = getString(R.string.channel_service_desc)
+            setShowBadge(false)
+        }
+        manager.createNotificationChannels(listOf(mirror, service))
+    }
+}
+
+object Channels {
+    const val MIRROR = "mirror"
+    const val SERVICE = "service"
+}
+
+object Ids {
+    const val SERVICE_SOURCE = 1001
+    const val SERVICE_TARGET = 1002
+}

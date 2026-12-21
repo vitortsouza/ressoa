@@ -1,0 +1,28 @@
+# Gradle e builds
+.gradle/
+build/
+app/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Configuracao local
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.kotlin/
+captures/
+.DS_Store
+
+# Planejamento temporario (site Next.js + esboco)
+esboço/
+
+# Logs e temporarios
+*.log
+*.hprof

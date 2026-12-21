@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ressoa</string>
+    <string name="pause">Pausar espelhamento</string>
+    <string name="resume">Retomar espelhamento</string>
+
+    <string name="channel_mirror">Notificações do celular</string>
+    <string name="channel_mirror_desc">Notificações espelhadas do celular</string>
+    <string name="channel_service">Espelhamento ativo</string>
+    <string name="channel_service_desc">Aviso obrigatório enquanto a conexão fica aberta</string>
+
+    <string name="service_running">Espelhando do celular</string>
+    <string name="service_paused">Espelhamento pausado</string>
+    <string name="service_connecting">Conectando ao celular…</string>
+    <string name="service_listening">Aguardando o tablet na rede</string>
+</resources>
