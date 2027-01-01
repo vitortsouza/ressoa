@@ -15,11 +15,14 @@ import dev.ressoa.core.Role
 import dev.ressoa.core.Types
 import dev.ressoa.core.decodeBody
 import dev.ressoa.core.toBody
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -35,6 +38,7 @@ class ClipboardController(
     private val clipboard = context.getSystemService(ClipboardManager::class.java)
     private val notifier = ClipboardNotifier(context)
     private val dedupe = ClipboardDedupe()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @Volatile
     private var lastReceivedText: String? = null
@@ -122,6 +126,16 @@ class ClipboardController(
         _sentCount.update { it + 1 }
         log.add("clipboard: enviado")
         return SendStatus.SENT
+    }
+
+    /** Chamado quando o clipboard muda com o app aberto (envio automatico opcional). */
+    fun onLocalClipboardChanged() {
+        if (!prefs.clipboardEnabled || !prefs.clipboardAutoSend || prefs.paused) return
+        if (!hub.isConnected) return
+        scope.launch {
+            val status = sendCurrentClipboard()
+            if (status == SendStatus.SENT) log.add("clipboard: enviado (automatico)")
+        }
     }
 
     /** Acao "Copiar" da notificacao. Roda na thread principal. */

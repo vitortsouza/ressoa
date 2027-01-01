@@ -300,6 +300,7 @@ private fun ClipboardCard(vm: RessoaViewModel, snapshot: Snapshot, connected: Bo
             SwitchRow("Compartilhar clipboard", snapshot.clipboardEnabled) { vm.setClipboardEnabled(it) }
             if (snapshot.clipboardEnabled) {
                 SwitchRow("Copiar ao receber", snapshot.clipboardAutoCopy) { vm.setClipboardAutoCopy(it) }
+                SwitchRow("Enviar ao copiar com o app aberto", snapshot.clipboardAutoSend) { vm.setClipboardAutoSend(it) }
                 Button(
                     onClick = { vm.sendClipboard() },
                     enabled = connected && !snapshot.paused,

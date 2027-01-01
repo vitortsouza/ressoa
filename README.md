@@ -53,7 +53,7 @@ Para pausar quando estiver com os dois aparelhos na mão: botão **Pausar espelh
 2. Copie um texto e toque em **Enviar texto copiado** (botão da home ou atalho **Enviar texto copiado** nas configurações rápidas).
 3. No outro aparelho o texto entra no clipboard e aparece a notificação **Texto recebido** com a ação **Copiar**.
 
-O envio é manual porque o Android 10 ou mais novo só deixa um app ler o clipboard quando ele tem foco na tela. O recebimento é automático. Só texto sem formatação, até 16 KB. O texto não é gravado em log nem em banco. Se quiser copiar sem tocar no outro aparelho, use **Copiar ao receber** (padrão ligado).
+O envio é manual porque o Android 10 ou mais novo só deixa um app ler o clipboard quando ele tem foco na tela. O recebimento é automático. Só texto sem formatação, até 16 KB. O texto não é gravado em log nem em banco. Se quiser copiar sem tocar no outro aparelho, use **Copiar ao receber** (padrão ligado). Se quiser enviar sozinho enquanto o Ressoa está na tela, ligue **Enviar ao copiar com o app aberto** (padrão desligado).
 
 ## Estrutura
 

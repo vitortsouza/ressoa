@@ -66,6 +66,11 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("clipboard_auto_copy", true)
         set(value) = sp.edit().putBoolean("clipboard_auto_copy", value).apply()
 
+    /** Enviar sozinho quando o clipboard muda com o app aberto. Desligado por padrao. */
+    var clipboardAutoSend: Boolean
+        get() = sp.getBoolean("clipboard_auto_send", false)
+        set(value) = sp.edit().putBoolean("clipboard_auto_send", value).apply()
+
     fun isPaired(): Boolean = pairedId != null && pairedHash != null
 
     fun savePair(id: String, name: String, hash: String) {

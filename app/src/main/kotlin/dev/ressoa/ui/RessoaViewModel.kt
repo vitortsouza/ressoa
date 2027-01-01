@@ -21,6 +21,7 @@ data class Snapshot(
     val lastSeenAt: Long = 0L,
     val clipboardEnabled: Boolean = false,
     val clipboardAutoCopy: Boolean = true,
+    val clipboardAutoSend: Boolean = false,
 )
 
 class RessoaViewModel(app: Application) : AndroidViewModel(app) {
@@ -35,6 +36,7 @@ class RessoaViewModel(app: Application) : AndroidViewModel(app) {
         lastSeenAt = prefs.lastSeenAt,
         clipboardEnabled = prefs.clipboardEnabled,
         clipboardAutoCopy = prefs.clipboardAutoCopy,
+        clipboardAutoSend = prefs.clipboardAutoSend,
     )
 
     private val _snapshot = MutableStateFlow(read())
@@ -110,6 +112,11 @@ class RessoaViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setClipboardAutoCopy(enabled: Boolean) {
         prefs.clipboardAutoCopy = enabled
+        refresh()
+    }
+
+    fun setClipboardAutoSend(enabled: Boolean) {
+        prefs.clipboardAutoSend = enabled
         refresh()
     }
 
