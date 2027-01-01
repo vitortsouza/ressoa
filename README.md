@@ -9,6 +9,7 @@ Espelha as notificações do celular no tablet e deixa você responder por lá. 
 - Mostra no tablet as notificações dos apps que você escolher.
 - Deixa responder do tablet, e o texto chega na conversa original do celular.
 - Dispensar no tablet remove no celular; ler no celular remove do tablet.
+- **Clipboard** opcional: copie um texto num aparelho e cole no outro. Desligado por padrão.
 - **Pausa** com um toque (botão na home, atalho nas configurações rápidas ou na notificação do serviço).
 - Reconecta sozinho quando o IP muda, o Wi-Fi cai ou o roteador reinicia.
 
@@ -46,6 +47,14 @@ O APK de debug vai em `app/build/outputs/apk/debug/app-debug.apk`. Instale o **m
 
 Para pausar quando estiver com os dois aparelhos na mão: botão **Pausar espelhamento** na home, ou o atalho **Pausar espelhamento** nas configurações rápidas do Android.
 
+### Clipboard
+
+1. Na home, ligue **Compartilhar clipboard** nos dois aparelhos.
+2. Copie um texto e toque em **Enviar texto copiado** (botão da home ou atalho **Enviar texto copiado** nas configurações rápidas).
+3. No outro aparelho o texto entra no clipboard e aparece a notificação **Texto recebido** com a ação **Copiar**.
+
+O envio é manual porque o Android 10 ou mais novo só deixa um app ler o clipboard quando ele tem foco na tela. O recebimento é automático. Só texto sem formatação, até 16 KB. O texto não é gravado em log nem em banco. Se quiser copiar sem tocar no outro aparelho, use **Copiar ao receber** (padrão ligado).
+
 ## Estrutura
 
 ```
@@ -54,10 +63,11 @@ app/src/main/kotlin/dev/ressoa/
 ├── source/      motor do celular: listener, mapeamento, execucao da resposta
 ├── target/      motor do tablet: notificacao espelhada, resposta, dispensa
 ├── pair/        pareamento por codigo + confirmacao de 6 digitos
+├── clipboard/   envio e recebimento de texto do clipboard
 └── ui/          Compose: onboarding, pareamento, home, apps, diagnostico
 ```
 
-Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/PROTOCOLO.md](docs/PROTOCOLO.md).
+Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md), [docs/PROTOCOLO.md](docs/PROTOCOLO.md) e [docs/PLANO_CLIPBOARD.md](docs/PLANO_CLIPBOARD.md).
 
 ## Segurança
 
@@ -66,6 +76,7 @@ Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/PROTOCOLO.md](doc
 - O pareamento usa um código de 8 caracteres com validade de 2 minutos e um número de 6 dígitos que você compara nas duas telas.
 - Nada sai da rede local. Sem telemetria. `allowBackup=false`.
 - O texto das mensagens **não** é gravado em banco. Só fica na memória e na notificação.
+- O texto do clipboard também não é gravado em log nem em banco. A notificação de clipboard é privada na tela bloqueada. O clipboard pode conter senha: use com cuidado.
 
 ## Diferenças em relação ao esboço de planejamento
 
@@ -85,6 +96,8 @@ Detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md) e [docs/PROTOCOLO.md](doc
 | Para de receber com a tela apagada | Tire o Ressoa da otimização de bateria: Configurações > Apps > Ressoa > Bateria > Sem restrições. Xiaomi: autostart + cadeado nos recentes. |
 | "Acesso a notificações" cinza | Android 13+: Info do app > ⋮ > Permitir configurações restritas. Depois ligue o acesso. |
 | Resposta diz "a notificação expirou" | A notificação mudou ou foi lida no celular. Responda por lá. |
+| "Enviar texto copiado" não acha texto | Ligue **Compartilhar clipboard**, deixe o app em primeiro plano ou use o atalho. Android 10+ só lê o clipboard com foco. |
+| Texto recebido não entrou no clipboard | Ligue **Copiar ao receber** ou toque em **Copiar** na notificação. |
 | O IP muda todo dia | O app procura o par de novo a cada reconexão. Se quiser fixar, use reserva de DHCP no roteador. |
 
 ## Licença

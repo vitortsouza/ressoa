@@ -49,6 +49,8 @@ class RessoaViewModel(app: Application) : AndroidViewModel(app) {
     val sentCount = ServiceLocator.source.sentCount
     val replyCount = ServiceLocator.source.replyCount
     val receivedCount = ServiceLocator.target.receivedCount
+    val clipboardSent = ServiceLocator.clipboard.sentCount
+    val clipboardReceived = ServiceLocator.clipboard.receivedCount
 
     private val _clipboardMessage = MutableStateFlow<String?>(null)
     val clipboardMessage: StateFlow<String?> = _clipboardMessage.asStateFlow()

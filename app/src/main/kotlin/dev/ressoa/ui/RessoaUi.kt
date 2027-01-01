@@ -375,6 +375,8 @@ private fun DiagnosticsTab(vm: RessoaViewModel, snapshot: Snapshot) {
     val sent by vm.sentCount.collectAsState()
     val replied by vm.replyCount.collectAsState()
     val received by vm.receivedCount.collectAsState()
+    val clipSent by vm.clipboardSent.collectAsState()
+    val clipReceived by vm.clipboardReceived.collectAsState()
 
     Column(
         Modifier
@@ -394,6 +396,8 @@ private fun DiagnosticsTab(vm: RessoaViewModel, snapshot: Snapshot) {
             KeyValue("Enviadas", sent.toString())
             KeyValue("Respondidas", replied.toString())
             KeyValue("Recebidas", received.toString())
+            KeyValue("Clipboard enviados", clipSent.toString())
+            KeyValue("Clipboard recebidos", clipReceived.toString())
         }
 
         SectionBox {

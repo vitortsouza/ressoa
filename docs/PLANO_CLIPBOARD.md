@@ -2,6 +2,8 @@
 
 Objetivo: copiar um texto num aparelho e colar no outro, só na rede local, pelo canal que já existe.
 
+Status: implementado nas fases 1 a 4 (commits de clipboard). Este documento fica como referência de desenho.
+
 ## Limites do Android que mudam o desenho
 
 | Versão | Regra | Efeito no app |
@@ -103,10 +105,10 @@ Se o canal não estiver conectado, a home avisa "sem conexão" e nada é enfilei
 
 ## Fases
 
-1. **Base**: protocolo, `ClipboardController`, envio pela home e recebimento com cópia automática + notificação. Testes unitários de `ClipboardSend`/dedupe.
-2. **Atalhos**: `ClipboardTileService`, `ClipboardSendActivity` transparente, ação **Copiar** na notificação, `ack`.
-3. **Polimento**: contadores no diagnóstico, textos, README/PROTOCOLO/ARQUITETURA.
-4. **Opcional, só se for útil**: envio automático com o app aberto (`OnPrimaryClipChangedListener` + switch). Fica de fora do escopo inicial por causa do limite do Android 10.
+1. **Base** (feito): protocolo, `ClipboardController`, envio pela home e recebimento com cópia automática + notificação. Testes unitários de `ClipboardSend`/dedupe.
+2. **Atalhos** (feito): `ClipboardTileService`, `ClipboardSendActivity` transparente, ação **Copiar** na notificação, `ack`.
+3. **Polimento** (feito): contadores no diagnóstico, textos, README/PROTOCOLO/ARQUITETURA.
+4. **Envio automático com o app aberto** (feito): `OnPrimaryClipChangedListener` na `MainActivity` e switch `clipboardAutoSend`, desligado por padrão. Continua sujeito ao limite de foco do Android 10+.
 
 ## Riscos e decisões
 

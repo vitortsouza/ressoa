@@ -45,6 +45,8 @@ TCP sobre a rede local, protegido por TLS 1.3. Um quadro por mensagem.
 | `action.result` | celular | tablet | `requestId`, `status`, `notifKey` |
 | `sync.request` | tablet | celular | vazio |
 | `sync.snapshot` | celular | tablet | `notifications[]` |
+| `clipboard.send` | ambos | ambos | `text`, `hash`, `ts`, `contentType` |
+| `clipboard.ack` | ambos | ambos | `msgId`, `status` |
 | `ping` / `pong` | ambos | ambos | vazio |
 
 ### `notification.post`
@@ -75,6 +77,22 @@ TCP sobre a rede local, protegido por TLS 1.3. Um quadro por mensagem.
 `status`: `delivered` | `expired` | `not_found` | `error`.
 
 `delivered` significa "o `PendingIntent` foi aceito pelo app". Não é confirmação de que a mensagem chegou ao destinatário.
+
+### `clipboard.send`
+
+```json
+{
+  "text": "texto copiado",
+  "hash": "sha256 em hex",
+  "ts": 1797880000000,
+  "contentType": "text/plain"
+}
+```
+
+- Só texto sem formatação (`text/plain`). Limite de 16 KB em UTF-8.
+- `hash` é SHA-256 do texto, para deduplicar. Quem recebe responde `clipboard.ack` com `msgId` do quadro e `status`: `ok`, `ignored` ou `too_large`.
+- O texto só trafega dentro do TLS e nunca vai para log ou banco.
+- O envio é manual (o Android 10+ só deixa ler o clipboard com foco). O recebimento pode copiar automaticamente para o clipboard local.
 
 ## Reconexão e sincronização
 

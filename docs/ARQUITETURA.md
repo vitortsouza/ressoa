@@ -29,6 +29,7 @@ ReplyExecutor                        ReplyReceiver / DismissReceiver
 | `source` | Listener, mapeamento, registro de ações, execução da resposta, serviço em primeiro plano |
 | `target` | Notificação espelhada, resposta, dispensa, serviço em primeiro plano |
 | `pair` | Pareamento: código, prova HMAC, número de 6 dígitos |
+| `clipboard` | Clipboard: envio manual, recebimento, notificação e atalho rápido |
 | `ui` | Compose: papel, pareamento, home, apps, diagnóstico, atalho rápido |
 
 ## Componentes principais
@@ -60,6 +61,14 @@ As ações (`PendingIntent` + `RemoteInput`) vivem **só na memória** do celula
 4. O celular responde `action.result`: `delivered`, `expired`, `not_found` ou `error`.
 5. O tablet troca o texto da notificação por "Enviada" ou "Não deu".
 
+### Clipboard
+
+- `ClipboardController` cuida dos quadros `clipboard.send` e `clipboard.ack`, do `ClipboardManager`, do dedupe e dos contadores.
+- Envio: o usuário toca no botão da home ou no atalho rápido. O atalho abre a `ClipboardSendActivity` transparente, que tem foco para ler o clipboard no Android 10+ (em segundo plano a leitura é bloqueada). O texto é validado (não vazio, até 16 KB, `text/plain`) e enviado.
+- Recebimento: se `clipboardAutoCopy` estiver ligado, o texto é copiado no clipboard local. Sempre aparece a notificação privada "Texto recebido", com ação **Copiar**. O hash do último texto sincronizado fica só em memória e evita eco e reenvio.
+- Desligado por padrão (`clipboardEnabled`). Pausar ou desparear limpa a notificação e o estado em memória.
+- Envio automático com o app aberto (`clipboardAutoSend`) usa `OnPrimaryClipChangedListener` na `MainActivity`, também sujeito ao limite de foco do Android.
+
 ### Pausa
 
 `Runner.setPaused()` grava a preferência, para o serviço, fecha o socket e, no tablet, cancela as notificações espelhadas. `Runner.start()` sobe o serviço certo conforme o papel. O atalho rápido (`PauseTileService`) faz o mesmo sem abrir o app.
@@ -73,6 +82,7 @@ As ações (`PendingIntent` + `RemoteInput`) vivem **só na memória** do celula
 | Broadcast UDP + último IP | Simples, funciona com DHCP e sem mDNS | `NsdManager` |
 | Sem fila persistente | Notificação atrasada não deve chegar; `sync.snapshot` resolve a reconexão | Outbox com TTL |
 | Serviço em primeiro plano `connectedDevice` | Mantém o socket com a tela apagada | WorkManager (não é tempo real) |
+| Envio de clipboard por atividade transparente | Android 10+ bloqueia leitura de clipboard em segundo plano | Listener automático sempre ativo |
 | SharedPreferences | Um par, poucos dados | Room |
 | Sem Hilt, sem Ktor | Menos build e menos dependências | Stack completa |
 
@@ -83,5 +93,6 @@ Os dois lados usam `foregroundServiceType="connectedDevice"` com uma notificaç�
 ## Threads
 
 - Leitura e escrita do socket: `Dispatchers.IO`.
+- Clipboard: leitura e escrita do `ClipboardManager` na thread principal (`Dispatchers.Main`).
 - `ChannelHub.frames` é um `SharedFlow` com buffer de 64 e descarte do mais antigo.
 - `NotificationListenerService` roda na thread principal: o mapeamento é curto e a entrega vai para `IO`.
