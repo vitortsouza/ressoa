@@ -44,3 +44,13 @@ enum class SendStatus {
     PAUSED,
     NO_CHANNEL,
 }
+
+fun SendStatus.message(): String = when (this) {
+    SendStatus.SENT -> "Texto enviado"
+    SendStatus.IGNORED -> "Este texto ja foi enviado"
+    SendStatus.EMPTY -> "Clipboard vazio"
+    SendStatus.TOO_LARGE -> "Texto grande demais (limite de 16 KB)"
+    SendStatus.DISABLED -> "Compartilhar clipboard esta desligado"
+    SendStatus.PAUSED -> "Espelhamento pausado"
+    SendStatus.NO_CHANNEL -> "Sem conexao com o outro aparelho"
+}

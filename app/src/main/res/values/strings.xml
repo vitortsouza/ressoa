@@ -18,4 +18,7 @@
     <string name="channel_clipboard_desc">Textos recebidos do outro aparelho</string>
     <string name="clipboard_received">Texto recebido</string>
     <string name="clipboard_from">de %1$s</string>
+    <string name="clipboard_copy">Copiar</string>
+    <string name="clipboard_copied">Texto copiado</string>
+    <string name="clipboard_tile">Enviar texto copiado</string>
 </resources>

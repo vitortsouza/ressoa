@@ -37,6 +37,7 @@ object Types {
     const val SYNC_REQUEST = "sync.request"
     const val SYNC_SNAPSHOT = "sync.snapshot"
     const val CLIPBOARD_SEND = "clipboard.send"
+    const val CLIPBOARD_ACK = "clipboard.ack"
     const val PING = "ping"
     const val PONG = "pong"
 }

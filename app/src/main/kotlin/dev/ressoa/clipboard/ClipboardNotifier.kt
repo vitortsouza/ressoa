@@ -31,12 +31,20 @@ class ClipboardNotifier(private val context: Context) {
         .setOnlyAlertOnce(false)
         .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
         .setContentIntent(openIntent())
+        .addAction(0, context.getString(R.string.clipboard_copy), copyIntent())
         .build()
 
     private fun openIntent(): PendingIntent = PendingIntent.getActivity(
         context,
         0,
         Intent(context, MainActivity::class.java),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private fun copyIntent(): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        1,
+        Intent(context, ClipboardCopyReceiver::class.java),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 }

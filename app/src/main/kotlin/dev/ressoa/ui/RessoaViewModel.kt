@@ -5,7 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ressoa.Runner
 import dev.ressoa.ServiceLocator
-import dev.ressoa.clipboard.SendStatus
+import dev.ressoa.clipboard.message
 import dev.ressoa.core.Role
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -113,22 +113,12 @@ class RessoaViewModel(app: Application) : AndroidViewModel(app) {
 
     fun sendClipboard() {
         viewModelScope.launch {
-            _clipboardMessage.value = clipboardMessageFor(ServiceLocator.clipboard.sendCurrentClipboard())
+            _clipboardMessage.value = ServiceLocator.clipboard.sendCurrentClipboard().message()
         }
     }
 
     fun consumeClipboardMessage() {
         _clipboardMessage.value = null
-    }
-
-    private fun clipboardMessageFor(status: SendStatus): String = when (status) {
-        SendStatus.SENT -> "Texto enviado"
-        SendStatus.IGNORED -> "Este texto ja foi enviado"
-        SendStatus.EMPTY -> "Clipboard vazio"
-        SendStatus.TOO_LARGE -> "Texto grande demais (limite de 16 KB)"
-        SendStatus.DISABLED -> "Compartilhar clipboard esta desligado"
-        SendStatus.PAUSED -> "Espelhamento pausado"
-        SendStatus.NO_CHANNEL -> "Sem conexao com o outro aparelho"
     }
 
     fun unpair() {

@@ -96,3 +96,9 @@ data class ClipboardSend(
     val ts: Long = System.currentTimeMillis(),
     val contentType: String = "text/plain",
 )
+
+@Serializable
+data class ClipboardAck(
+    val msgId: String,
+    val status: String,
+)

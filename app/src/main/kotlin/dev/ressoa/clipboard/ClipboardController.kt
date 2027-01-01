@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import dev.ressoa.core.ChannelHub
+import dev.ressoa.core.ClipboardAck
 import dev.ressoa.core.ClipboardSend
 import dev.ressoa.core.Frame
 import dev.ressoa.core.Prefs
@@ -46,18 +47,31 @@ class ClipboardController(
 
     /** Trata quadros de clipboard. Devolve true se o quadro era de clipboard. */
     suspend fun handleFrame(frame: Frame): Boolean {
+        if (frame.type == Types.CLIPBOARD_ACK) {
+            val ack = runCatching { frame.body.decodeBody<ClipboardAck>() }.getOrNull()
+            log.add("clipboard: confirmado ${ack?.status.orEmpty()}".trim())
+            return true
+        }
         if (frame.type != Types.CLIPBOARD_SEND) return false
         val body = runCatching { frame.body.decodeBody<ClipboardSend>() }.getOrNull() ?: return true
-        receive(body)
+        receive(frame.msgId, body)
         return true
     }
 
-    private suspend fun receive(body: ClipboardSend) {
-        if (!prefs.clipboardEnabled || prefs.paused) return
-        if (body.contentType != "text/plain") return
-        if (body.text.isEmpty() || ClipboardLogic.isTooLarge(body.text)) return
+    private suspend fun receive(frameMsgId: String, body: ClipboardSend) {
+        if (!prefs.clipboardEnabled || prefs.paused) {
+            ack(frameMsgId, "ignored")
+            return
+        }
+        if (body.contentType != "text/plain" || body.text.isEmpty() || ClipboardLogic.isTooLarge(body.text)) {
+            ack(frameMsgId, "too_large")
+            return
+        }
         val hash = ClipboardLogic.hash(body.text)
-        if (dedupe.matches(hash)) return
+        if (dedupe.matches(hash)) {
+            ack(frameMsgId, "ignored")
+            return
+        }
         dedupe.mark(hash)
         lastReceivedText = body.text
         if (prefs.clipboardAutoCopy) {
@@ -69,6 +83,16 @@ class ClipboardController(
         notifier.show(from, ClipboardLogic.preview(body.text))
         _receivedCount.update { it + 1 }
         log.add("clipboard: recebido")
+        ack(frameMsgId, "ok")
+    }
+
+    private suspend fun ack(frameMsgId: String, status: String) {
+        hub.send(
+            Frame(
+                type = Types.CLIPBOARD_ACK,
+                body = ClipboardAck(msgId = frameMsgId, status = status).toBody(),
+            ),
+        )
     }
 
     /** Le o clipboard local e envia. Chamar com o app em foco. */
