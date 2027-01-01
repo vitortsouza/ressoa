@@ -2,7 +2,7 @@
 
 Espelha as notificações do celular no tablet e deixa você responder por lá. Só na rede de casa: sem servidor, sem conta, sem loja, sem custo.
 
-![estado](https://img.shields.io/badge/vers%C3%A3o-0.1.0-blue) ![Android](https://img.shields.io/badge/Android-8.0%2B-green)
+![estado](https://img.shields.io/badge/vers%C3%A3o-0.2.0-blue) ![Android](https://img.shields.io/badge/Android-8.0%2B-green)
 
 ## O que faz
 
