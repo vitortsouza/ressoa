@@ -1,6 +1,7 @@
 package dev.ressoa
 
 import android.content.Context
+import dev.ressoa.clipboard.ClipboardController
 import dev.ressoa.core.ChannelHub
 import dev.ressoa.core.Prefs
 import dev.ressoa.core.RingLog
@@ -24,6 +25,7 @@ object ServiceLocator {
     val pairing: PairingManager by lazy { PairingManager(context, prefs, identity, log) }
     val source: SourceController by lazy { SourceController(context, prefs, hub, log) }
     val target: TargetController by lazy { TargetController(context, prefs, hub, log) }
+    val clipboard: ClipboardController by lazy { ClipboardController(context, prefs, hub, log) }
 
     fun init(app: Context) {
         context = app.applicationContext

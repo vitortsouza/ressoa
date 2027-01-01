@@ -33,16 +33,25 @@ class RessoaApp : Application() {
             description = getString(R.string.channel_service_desc)
             setShowBadge(false)
         }
-        manager.createNotificationChannels(listOf(mirror, service))
+        val clipboard = NotificationChannel(
+            Channels.CLIPBOARD,
+            getString(R.string.channel_clipboard),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = getString(R.string.channel_clipboard_desc)
+        }
+        manager.createNotificationChannels(listOf(mirror, service, clipboard))
     }
 }
 
 object Channels {
     const val MIRROR = "mirror"
     const val SERVICE = "service"
+    const val CLIPBOARD = "clipboard"
 }
 
 object Ids {
     const val SERVICE_SOURCE = 1001
     const val SERVICE_TARGET = 1002
+    const val CLIPBOARD = 2001
 }

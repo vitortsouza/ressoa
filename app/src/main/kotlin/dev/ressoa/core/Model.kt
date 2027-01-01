@@ -88,3 +88,11 @@ data class AppEntry(
     val label: String,
     val blocked: Boolean,
 )
+
+@Serializable
+data class ClipboardSend(
+    val text: String,
+    val hash: String,
+    val ts: Long = System.currentTimeMillis(),
+    val contentType: String = "text/plain",
+)

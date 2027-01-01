@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -222,6 +223,7 @@ private fun TabButton(label: String, active: Boolean, onClick: () -> Unit) {
 @Composable
 private fun HomeTab(vm: RessoaViewModel, snapshot: Snapshot) {
     val context = LocalContext.current
+    val hubState by vm.hubState.collectAsState()
     var hasAccess by remember { mutableStateOf(hasNotificationAccess(context)) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -264,6 +266,8 @@ private fun HomeTab(vm: RessoaViewModel, snapshot: Snapshot) {
             )
         }
 
+        ClipboardCard(vm, snapshot, connected = hubState is ChannelState.Connected)
+
         val lastSeen = snapshot.lastSeenAt
         InfoCard("Último contato", if (lastSeen > 0) timeOf(lastSeen) else "ainda não conectou")
 
@@ -272,6 +276,49 @@ private fun HomeTab(vm: RessoaViewModel, snapshot: Snapshot) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
         ) { Text("Desparear este aparelho") }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun ClipboardCard(vm: RessoaViewModel, snapshot: Snapshot, connected: Boolean) {
+    val context = LocalContext.current
+    val message by vm.clipboardMessage.collectAsState()
+    LaunchedEffect(message) {
+        message?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            vm.consumeClipboardMessage()
+        }
+    }
+    Card(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Clipboard", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Copie num aparelho e cole no outro. O recebimento e automatico; o envio e por um toque.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
+            )
+            SwitchRow("Compartilhar clipboard", snapshot.clipboardEnabled) { vm.setClipboardEnabled(it) }
+            if (snapshot.clipboardEnabled) {
+                SwitchRow("Copiar ao receber", snapshot.clipboardAutoCopy) { vm.setClipboardAutoCopy(it) }
+                Button(
+                    onClick = { vm.sendClipboard() },
+                    enabled = connected && !snapshot.paused,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Enviar texto copiado") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(label, modifier = Modifier.padding(end = 12.dp))
+        androidx.compose.material3.Switch(checked = checked, onCheckedChange = onChange)
     }
 }
 

@@ -36,6 +36,7 @@ object Runner {
         if (paused) {
             stop(context)
             ServiceLocator.target.clearAll()
+            ServiceLocator.clipboard.clear()
         } else {
             start(context)
         }

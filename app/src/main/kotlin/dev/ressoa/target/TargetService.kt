@@ -45,7 +45,9 @@ class TargetService : Service() {
         if (collector == null) {
             collector = scope.launch {
                 ServiceLocator.hub.frames.collect { frame ->
-                    ServiceLocator.target.handleFrame(frame)
+                    if (!ServiceLocator.clipboard.handleFrame(frame)) {
+                        ServiceLocator.target.handleFrame(frame)
+                    }
                 }
             }
         }

@@ -56,6 +56,16 @@ class Prefs(context: Context) {
         get() = sp.getStringSet("blocked_apps", emptySet()) ?: emptySet()
         set(value) = sp.edit().putStringSet("blocked_apps", value).apply()
 
+    /** Compartilhar clipboard entre os dois aparelhos. Desligado por padrao. */
+    var clipboardEnabled: Boolean
+        get() = sp.getBoolean("clipboard_enabled", false)
+        set(value) = sp.edit().putBoolean("clipboard_enabled", value).apply()
+
+    /** Copiar automaticamente o texto recebido no clipboard local. */
+    var clipboardAutoCopy: Boolean
+        get() = sp.getBoolean("clipboard_auto_copy", true)
+        set(value) = sp.edit().putBoolean("clipboard_auto_copy", value).apply()
+
     fun isPaired(): Boolean = pairedId != null && pairedHash != null
 
     fun savePair(id: String, name: String, hash: String) {

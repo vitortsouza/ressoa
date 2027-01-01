@@ -13,4 +13,9 @@
     <string name="service_paused">Espelhamento pausado</string>
     <string name="service_connecting">Conectando ao celular…</string>
     <string name="service_listening">Aguardando o tablet na rede</string>
+
+    <string name="channel_clipboard">Clipboard entre aparelhos</string>
+    <string name="channel_clipboard_desc">Textos recebidos do outro aparelho</string>
+    <string name="clipboard_received">Texto recebido</string>
+    <string name="clipboard_from">de %1$s</string>
 </resources>
